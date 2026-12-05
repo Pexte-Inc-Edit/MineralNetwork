@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hello, MineralNetwork</title>
+</head>
+<body>
+  <main>
+    <h1>Hello, MineralNetwork</h1>
+    <p>これは MineralNetwork のテストサイトです。</p>
+    <p><code>hello.mineral</code> は、PexteServer から取得する単一の HTML ファイルです。</p>
+  </main>
+</body>
+</html>

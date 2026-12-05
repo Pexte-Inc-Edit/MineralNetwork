@@ -1,0 +1,270 @@
+:root {
+  color-scheme: light;
+  font-family: Inter, "Hiragino Sans", "Yu Gothic UI", Meiryo, system-ui, sans-serif;
+  color: #221d30;
+  background: #f4f2f7;
+  font-synthesis: none;
+  --ink: #252038;
+  --muted: #625c70;
+  --line: #e1dde9;
+  --accent: #57449d;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+[hidden] { display: none !important; }
+
+.container {
+  width: min(100% - 3rem, 71rem);
+  margin-inline: auto;
+}
+
+.topbar {
+  background: #1d192b;
+  color: #f6f4fc;
+  border-bottom: 1px solid #37314a;
+}
+
+.topbar-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.25rem;
+  min-height: 4.25rem;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: -.035em;
+  white-space: nowrap;
+}
+
+.brand-edition {
+  color: #c4b9ed;
+  margin-left: .2rem;
+  font-weight: 500;
+}
+
+.brand-mark {
+  display: inline-block;
+  width: 1.3rem;
+  height: 1.45rem;
+  background: conic-gradient(from 58deg, #8f75e1, #b19af2, #785ccc, #cbc3f6, #8f75e1);
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+
+.connection {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  font-size: .78rem;
+  color: #ddd6ee;
+}
+
+.connection::before, .verification::before {
+  width: .45rem;
+  height: .45rem;
+  flex: none;
+  content: "";
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.connection[data-state="ready"] { color: #b9edda; }
+.connection[data-state="demo"] { color: #ded3ff; }
+.connection[data-state="error"] { color: #ffd7ae; }
+
+.addressbar { margin-block: 2.3rem 1.2rem; }
+.addressbar label {
+  display: block;
+  margin-bottom: .5rem;
+  color: var(--ink);
+  font-size: .78rem;
+  font-weight: 700;
+}
+
+.addressbar-inputs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: .6rem;
+}
+
+input, button { font: inherit; }
+#address {
+  min-width: 0;
+  border: 1px solid #cfc7e2;
+  border-radius: .65rem;
+  background: white;
+  min-height: 3.13rem;
+  padding: .7rem .96rem;
+  color: var(--ink);
+  font-size: 1rem;
+  font-family: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
+}
+
+#address::placeholder { color: #757084; }
+#address[aria-invalid="true"] { border-color: #9b2849; }
+
+button {
+  border: 1px solid var(--accent);
+  border-radius: .65rem;
+  padding: .7rem 1.05rem;
+  background: var(--accent);
+  color: white;
+  font-size: .9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button:not(:disabled):hover { background: #453381; }
+button:disabled, input:disabled { opacity: .58; cursor: default; }
+button span { padding-left: .2rem; }
+:focus-visible { outline: 2px solid #745ab9; outline-offset: 3px; }
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(14rem, 17rem);
+  gap: 1rem;
+  align-items: start;
+}
+
+.viewer, .sidebar {
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  overflow: hidden;
+  background: white;
+}
+
+.panel-header, .sidebar h2 {
+  margin: 0;
+  font-size: .94rem;
+}
+
+.panel-header {
+  padding: .88rem 1.1rem;
+  min-height: 3.1rem;
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+}
+
+.panel-header h1 {
+  margin: 0;
+  color: var(--ink);
+  font-size: .94rem;
+  white-space: nowrap;
+}
+
+.view-address {
+  color: var(--muted);
+  font: .78rem "IBM Plex Mono", Consolas, monospace;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+
+.viewer-content { min-height: 27rem; }
+
+.empty-state {
+  min-height: 27rem;
+  padding: 2rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  background:
+    radial-gradient(ellipse at 50% 45%, #f3effc 0, #fcfbfe 55%, #fff 90%);
+}
+
+.mineral-icon {
+  display: grid;
+  place-items: center;
+  width: 4.75rem;
+  height: 4.75rem;
+  border-radius: 1.4rem;
+  background: #ede7fa;
+  border: 1px solid #e4dcf6;
+  margin-bottom: 1.15rem;
+}
+
+.mineral-icon span {
+  width: 1.9rem;
+  height: 2.2rem;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  background:
+    linear-gradient(30deg, transparent 49%, #ac97e6 50% 63%, transparent 64%),
+    conic-gradient(from 58deg, #9a84d8, #c1aff2, #7c62bb, #cbbbf1, #9a84d8);
+}
+
+.state-title {
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(1.05rem, 3vw, 1.35rem);
+  font-weight: 750;
+  line-height: 1.45;
+}
+
+.state-copy {
+  max-width: 29rem;
+  margin: .45rem 0 0;
+  color: var(--muted);
+  font-size: .88rem;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+#site-frame {
+  display: block;
+  width: 100%;
+  min-height: 27rem;
+  height: clamp(27rem, 60vh, 48rem);
+  border: 0;
+}
+
+.sidebar { padding: 1.1rem 1.15rem 1.25rem; }
+.verification {
+  margin: .65rem 0 .75rem;
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  padding: .27rem .5rem;
+  border-radius: .33rem;
+  background: #efeaf7;
+  color: #51446c;
+  font-size: .75rem;
+  font-weight: 650;
+}
+
+.verification[data-state="ready"] { background: #e1f5ed; color: #216449; }
+.verification[data-state="error"] { background: #fbeaf0; color: #862b49; }
+.details { margin: 0; }
+.details div, .source { border-top: 1px solid var(--line); padding-top: .65rem; }
+.details dt, .source h3 { margin: 0; color: var(--muted); font-size: .77rem; font-weight: 600; }
+.details dd, .source p {
+  margin: .28rem 0 .65rem;
+  font-size: .84rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+#detail-hash { font-family: "IBM Plex Mono", Consolas, monospace; font-size: .76rem; }
+.source p { margin-bottom: 0; }
+footer { margin: 1.1rem 0 2rem; color: var(--muted); font-size: .78rem; line-height: 1.7; }
+
+@media (max-width: 47rem) {
+  .container { width: calc(100% - 1.5rem); }
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .addressbar { margin-top: 1.25rem; }
+  .viewer-content, .empty-state, #site-frame { min-height: 20rem; }
+}
+
+@media (max-width: 22rem) {
+  .topbar-inner { gap: .55rem; }
+  .connection { font-size: .7rem; }
+  button span { display: none; }
+}

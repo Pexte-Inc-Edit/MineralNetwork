@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; img-src data:; frame-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#1d192b">
+  <title>MineralBrowser Web</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>MineralBrowser <span class="brand-edition">Web</span></span>
+      </div>
+      <span class="connection" id="connection" data-state="neutral">接続設定を読み込み中</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <form class="addressbar" id="address-form">
+      <label for="address">サイトアドレス</label>
+      <div class="addressbar-inputs">
+        <input id="address" name="address" type="text" inputmode="url" autocomplete="off"
+          autocapitalize="none" spellcheck="false" placeholder="example.mineral" maxlength="72" required>
+        <button id="open" type="submit" disabled>開く<span aria-hidden="true"> →</span></button>
+      </div>
+    </form>
+
+    <div class="layout">
+      <section class="viewer" aria-labelledby="viewer-title">
+        <header class="panel-header">
+          <h1 id="viewer-title">サイトビューア</h1>
+          <span class="view-address" id="view-address" hidden></span>
+        </header>
+        <div class="viewer-content">
+          <div class="empty-state" id="empty-state">
+            <div class="mineral-icon" aria-hidden="true"><span></span></div>
+            <p class="state-title" id="state-title" role="status">接続設定を読み込み中</p>
+            <p class="state-copy" id="state-copy"></p>
+          </div>
+          <iframe id="site-frame" title="検証済み MineralNetwork サイト" sandbox
+            referrerpolicy="no-referrer" hidden></iframe>
+        </div>
+      </section>
+
+      <aside class="sidebar" aria-labelledby="details-title">
+        <h2 id="details-title">検証情報</h2>
+        <p class="verification" id="verification" data-state="neutral">未検証</p>
+        <dl class="details">
+          <div><dt>署名</dt><dd id="detail-signature">—</dd></div>
+          <div><dt>コンテンツの SHA-256</dt><dd id="detail-hash">—</dd></div>
+          <div><dt>公開バージョン</dt><dd id="detail-version">—</dd></div>
+          <div><dt>ファイルサイズ</dt><dd id="detail-size">—</dd></div>
+        </dl>
+        <div class="source">
+          <h3 id="source-title">PexteServer</h3>
+          <p id="server-url">—</p>
+        </div>
+      </aside>
+    </div>
+
+    <footer id="connection-help">Web 版は PexteServer の HTTPS API から公開サイトを取得します。端末の VPN 接続は MineralVPN から行います。</footer>
+  </main>
+</body>
+</html>
