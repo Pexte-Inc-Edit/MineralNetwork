@@ -1,0 +1,79 @@
+{
+  "rootPublicKey": "25lf4lFp0UHKubu6krqgH58uHs599MsqwFGQ83_MH50",
+  "networkId": "golden-test",
+  "content": "はじめまして\n",
+  "record": {
+    "manifest": {
+      "protocolVersion": 1,
+      "networkId": "golden-test",
+      "siteId": "1953cf38a91689afbb5d62549dc0e617e2a0de5a7ba9c03546fd4face603eff8",
+      "address": "docs.hello.mineral",
+      "ownerId": "3097e2dee2cb4a34b53840cdb705aed71067c36f68db0e0f559c3f3fa043315f",
+      "ownerPublicKey": "IVL40Zt5HSRFMkLhXy6rbLfP-ntqXtMAl5YOBpiB2xI",
+      "version": 1,
+      "previousRootHash": null,
+      "entryPoint": "資料/ページ.html",
+      "files": [
+        {
+          "path": "資料/ページ.html",
+          "size": 19,
+          "mimeType": "text/html; charset=utf-8",
+          "hash": "2b36f7b7307a291591cae2e7052e651031f85b50435cf0bbfc044983bb84ae36"
+        }
+      ],
+      "redistribution": false,
+      "license": "検証用 <>&   🌐",
+      "createdAt": "2026-12-12T00:00:00.000Z"
+    },
+    "ownerSignature": "y1W6RSRgdtXOCjsV9MTpacbn6zM9SNV0KdcKZBvGtGqG32cUEO1rVKSuOq9llPwPe5kLt6i6Q2MyZqTsYB8fCQ",
+    "rootHash": "9f9cd50e09509ee9b069aca26fe8f72e72be8bac7fdf76972258ee075e832647",
+    "issuedAt": "2026-12-12T00:00:00.000Z",
+    "expiresAt": "2026-12-12T01:00:00.000Z",
+    "signature": "eRRGMaGadWbqYKJC7LoT7OxbVeaavE2ztEYkfNVJ5bqYqw81ViAyfqAHEeCTtBIhSJyJozyFsiGCl0KIKLWkDA"
+  },
+  "next": {
+    "manifest": {
+      "protocolVersion": 1,
+      "networkId": "golden-test",
+      "siteId": "1953cf38a91689afbb5d62549dc0e617e2a0de5a7ba9c03546fd4face603eff8",
+      "address": "docs.hello.mineral",
+      "ownerId": "3097e2dee2cb4a34b53840cdb705aed71067c36f68db0e0f559c3f3fa043315f",
+      "ownerPublicKey": "IVL40Zt5HSRFMkLhXy6rbLfP-ntqXtMAl5YOBpiB2xI",
+      "version": 2,
+      "previousRootHash": "9f9cd50e09509ee9b069aca26fe8f72e72be8bac7fdf76972258ee075e832647",
+      "entryPoint": "資料/ページ.html",
+      "files": [
+        {
+          "path": "資料/ページ.html",
+          "size": 19,
+          "mimeType": "text/html; charset=utf-8",
+          "hash": "2b36f7b7307a291591cae2e7052e651031f85b50435cf0bbfc044983bb84ae36"
+        }
+      ],
+      "redistribution": false,
+      "license": "検証用 <>&   🌐",
+      "createdAt": "2026-12-12T00:00:00.000Z"
+    },
+    "ownerSignature": "2YwF-qoMH8kuc3hp9E6-lDuNA4f52xsMl4n37Y8eQceyWmfuVIYPAO-UfzwKhc96SiGxyhNdk7LzFx1cABgOBQ",
+    "rootHash": "42b24912038ad8bece412a306cca47780bec4169e0da22499cb46392b1822558",
+    "issuedAt": "2026-12-12T00:00:00.000Z",
+    "expiresAt": "2026-12-12T01:00:00.000Z",
+    "signature": "m56F9BUN66xOmyRfykUwLiUVrkgn9FM2n23luzm9EjcFBVP0k6tIfJ4ChnEZFldHTdFq6SST5NFT7YX3wPKxCg"
+  },
+  "lease": {
+    "protocolVersion": 1,
+    "networkId": "golden-test",
+    "nodeId": "3097e2dee2cb4a34b53840cdb705aed71067c36f68db0e0f559c3f3fa043315f",
+    "publicKey": "IVL40Zt5HSRFMkLhXy6rbLfP-ntqXtMAl5YOBpiB2xI",
+    "wireguardPublicKey": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc=",
+    "endpoint": "https://pexte.example",
+    "vpnEndpoint": "[2001:db8::8]:51820",
+    "ipv4": "100.109.0.2",
+    "ipv6": "fd42:f1bf:3c10:1::2",
+    "tier": 2,
+    "status": "active",
+    "issuedAt": "2026-12-12T00:00:00.000Z",
+    "expiresAt": "2026-12-12T01:00:00.000Z",
+    "signature": "x2fSxv4zJZqh3FjjSue1_xqzYBRaXZ1-zZzW2XuQFXdv-B8HSJBgitJcIkVCi35t_fKPrsYM4_w0bCksUKZbDg"
+  }
+}

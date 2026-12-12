@@ -1,0 +1,27 @@
+.level { color: #ebe5f4; font-size: .85rem; display: flex; align-items: center; gap: .6rem; }
+.level select { padding: .46rem .58rem; border: 1px solid #756783; border-radius: .45rem; color: #fff; background: #31283e; font: inherit; }
+.navigation { display: flex; gap: .25rem; }
+.navigation button, .source button, footer button { font: inherit; font-size: .85rem; }
+.navigation button { padding: .5rem .62rem; min-width: 2rem; }
+.source button, footer button { border: 1px solid #dcd3e5; border-radius: .4rem; padding: .38rem .55rem; margin-block: .18rem; background: #f6f1fa; color: #38294a; text-align: start; }
+.source button:disabled { opacity: .55; }
+.source div { display: grid; align-items: start; }
+.details dd, .view-address { overflow-wrap: anywhere; }
+iframe:not([hidden]) { display: block; }
+.addressbar-inputs { grid-template-columns: auto minmax(0, 1fr) auto; }
+.addressbar { margin-top: 1rem; }
+.tabbar, #tabs { display: flex; align-items: stretch; gap: .35rem; }
+.tabbar { margin-top: 1.3rem; }
+#tabs { min-width: 0; overflow-x: auto; }
+.tabbar .tab { display: flex; white-space: nowrap; gap: .15rem; }
+.tabbar button { padding: .4rem .65rem; font-size: .82rem; background: transparent; color: var(--accent); border-color: var(--line); }
+.tabbar button[aria-pressed="true"], .tabbar button:not(:disabled):hover { color: white; background: var(--accent); }
+[data-theme="dark"] { color-scheme: dark; background: #1c1724; color: #f3edf8; --ink: #f3edf8; --muted: #c5b8d2; --line: #453c51; --accent: #8070b5; }
+[data-theme="dark"] .viewer, [data-theme="dark"] .sidebar, [data-theme="dark"] #address, [data-theme="dark"] .empty-state { background: #282133; }
+[data-theme="dark"] .source button, [data-theme="dark"] footer button { background: #3a3046; border-color: var(--line); color: var(--ink); }
+[data-theme="dark"] a { color: #b9a6f1; }
+@media (max-width: 42rem) {
+  .addressbar-inputs { grid-template-columns: minmax(0, 1fr) auto; }
+  .navigation { grid-column: 1 / -1; }
+  .topbar-inner { flex-wrap: wrap; padding-block: .8rem; gap: .6rem; }
+}

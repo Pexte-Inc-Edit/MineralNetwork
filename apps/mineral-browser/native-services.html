@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src data:; frame-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>MineralBrowser · 自由サービス</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <header class="topbar"><div class="container topbar-inner"><div class="brand">MineralBrowser · 自由サービス</div></div></header>
+  <main class="container">
+    <form class="addressbar" id="service-form">
+      <label for="service">自由サービス</label>
+      <div class="addressbar-inputs"><select id="service"></select><button disabled>取得</button></div>
+    </form>
+    <section class="viewer"><header class="panel-header"><h1>サイト</h1><a href="/apps/mineral-browser-web/">正規サイトへ</a></header>
+    <div class="viewer-content"><p id="state" class="state-copy" role="status">接続設定を読み込み中</p><iframe id="output" title="第3階層のサイト" sandbox referrerpolicy="no-referrer" hidden></iframe></div></section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,63 @@
+name: MineralNetwork CI
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  node:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm run check
+      - if: runner.os == 'Linux'
+        run: |
+          if command -v google-chrome > /dev/null; then echo "MINERAL_CHROMIUM=$(command -v google-chrome)" >> "$GITHUB_ENV"; fi
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $chrome = Join-Path $env:ProgramFiles 'Google\Chrome\Application\chrome.exe'
+          if (Test-Path -LiteralPath $chrome) { "MINERAL_CHROMIUM=$chrome" >> $env:GITHUB_ENV }
+      - run: npm test
+      - run: npm run build
+      - run: npm run pack:pexte
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pages-${{ matrix.os }}
+          path: dist/pages
+          include-hidden-files: true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pexte-server-${{ matrix.os }}
+          path: dist/pexte-server-*.tar.gz*
+  wireguard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: sudo apt-get update && sudo apt-get install -y wireguard-tools nftables openssl
+      - run: sudo env "PATH=$PATH" MINERAL_TEST_RELAY=2 bash tests/network/linux-wireguard.sh
+  go-sdk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: packages/mineral-sdk-go/go.mod
+          cache: false
+      - run: go test ./...
+        working-directory: packages/mineral-sdk-go
+  pexte-image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f infrastructure/docker/Dockerfile -t mineral-pexte:ci .

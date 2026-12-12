@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PexteServer Manager</title>
+  <link rel="stylesheet" href="/manager.css">
+  <script type="module" src="/manager.mjs"></script>
+</head>
+<body>
+  <main>
+    <h1>PexteServer Manager</h1>
+    <form id="manage"><label for="token">運営トークン</label><input id="token" type="password" autocomplete="off" required><button>状態を取得</button></form>
+    <p id="status" role="status"></p>
+    <dl id="details"></dl>
+    <button id="sync" disabled>同期を開始</button>
+  </main>
+</body>
+</html>

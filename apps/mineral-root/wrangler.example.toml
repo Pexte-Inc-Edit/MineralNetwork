@@ -1,0 +1,21 @@
+name = "mineral-root"
+main = "worker.mjs"
+compatibility_date = "2026-12-12"
+workers_dev = false
+preview_urls = false
+
+[vars]
+MINERAL_ROOT_MODE = "public"
+MINERAL_NETWORK_ID = "team-testnet"
+MINERAL_IPV4_CIDR = "100.109.0.0/24"
+MINERAL_IPV6_CIDR = "fd42:f1bf:3c10:1::/64"
+
+[[d1_databases]]
+binding = "ROOT_DB"
+database_name = "mineral-root"
+database_id = "00000000-0000-0000-0000-000000000000"
+
+[[ratelimits]]
+name = "ROOT_LIMITER"
+namespace_id = "7600"
+simple = { limit = 180, period = 60 }

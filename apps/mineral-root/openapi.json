@@ -1,0 +1,1122 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "MineralRoot",
+    "version": "0.1.0",
+    "description": "MineralNetwork の署名付き登録・信頼情報 API。"
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:7600",
+      "description": "ローカル開発リスナー"
+    }
+  ],
+  "paths": {
+    "/v1/health": {
+      "get": {
+        "summary": "稼働状態",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/network/keys": {
+      "get": {
+        "summary": "公開鍵情報",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RootKeys"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/network/metadata": {
+      "get": {
+        "summary": "署名済みプール設定",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NetworkMetadata"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/nodes": {
+      "get": {
+        "summary": "署名済みノード一覧",
+        "parameters": [
+          {
+            "name": "after",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Hash"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NodePage"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/nodes/trusted": {
+      "get": {
+        "summary": "有効な第2階層ノード一覧",
+        "parameters": [
+          {
+            "name": "after",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Hash"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NodePage"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/nodes/{id}": {
+      "get": {
+        "summary": "署名済みノード割り当て",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Hash"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NodeLease"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/nodes/register": {
+      "post": {
+        "summary": "ノードの登録と更新",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NodeSubmission"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NodeLease"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/admin/nodes/approve": {
+      "servers": [
+        {
+          "url": "http://127.0.0.1:7601",
+          "description": "ローカル管理リスナー"
+        }
+      ],
+      "post": {
+        "summary": "第2階層を承認",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NodeSelector"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "adminBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NodeLease"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/admin/nodes/revoke": {
+      "servers": [
+        {
+          "url": "http://127.0.0.1:7601",
+          "description": "ローカル管理リスナー"
+        }
+      ],
+      "post": {
+        "summary": "ノードの認証を失効",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NodeSelector"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "adminBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NodeLease"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/sites": {
+      "get": {
+        "summary": "正規サイト一覧と配信停止記録",
+        "parameters": [
+          {
+            "name": "after",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Hash"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SitePage"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/sites/{id}": {
+      "get": {
+        "summary": "サイト ID で取得",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Hash"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteRecord"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/resolve/{address}": {
+      "get": {
+        "summary": "サイト名で取得",
+        "parameters": [
+          {
+            "name": "address",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Address"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteRecord"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/sites/register": {
+      "post": {
+        "summary": "PexteServer からの初回登録",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteSubmission"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteRecord"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/sites/update": {
+      "post": {
+        "summary": "PexteServer からのサイト更新",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteSubmission"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteRecord"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/sites/unpublish": {
+      "post": {
+        "summary": "PexteServer からの公開停止",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnpublishSubmission"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteRecord"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Hash": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "Timestamp": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$"
+      },
+      "Signature": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]{86}$"
+      },
+      "PublicKey": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]{43}$"
+      },
+      "NetworkId": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9-]{0,62}$"
+      },
+      "Address": {
+        "type": "string",
+        "pattern": "^[a-z0-9.-]+\\.(mineral|pexte)$",
+        "maxLength": 253
+      },
+      "Health": {
+        "type": "object",
+        "required": [
+          "status",
+          "protocolVersion"
+        ],
+        "properties": {
+          "status": {
+            "const": "ok"
+          },
+          "protocolVersion": {
+            "type": "integer",
+            "const": 1
+          }
+        },
+        "additionalProperties": false
+      },
+      "RootKeys": {
+        "type": "object",
+        "required": [
+          "protocolVersion",
+          "networkId",
+          "publicKey",
+          "keyId"
+        ],
+        "properties": {
+          "protocolVersion": {
+            "type": "integer",
+            "const": 1
+          },
+          "networkId": {
+            "$ref": "#/components/schemas/NetworkId"
+          },
+          "publicKey": {
+            "$ref": "#/components/schemas/PublicKey"
+          },
+          "keyId": {
+            "$ref": "#/components/schemas/Hash"
+          }
+        },
+        "additionalProperties": false,
+        "description": "公開鍵は信頼済み経路で事前配布する。"
+      },
+      "NetworkMetadata": {
+        "type": "object",
+        "required": [
+          "protocolVersion",
+          "networkId",
+          "ipv4Cidr",
+          "ipv6Cidr",
+          "issuedAt",
+          "expiresAt",
+          "signature"
+        ],
+        "properties": {
+          "protocolVersion": {
+            "type": "integer",
+            "const": 1
+          },
+          "networkId": {
+            "$ref": "#/components/schemas/NetworkId"
+          },
+          "ipv4Cidr": {
+            "type": "string"
+          },
+          "ipv6Cidr": {
+            "type": "string"
+          },
+          "issuedAt": {
+            "$ref": "#/components/schemas/Timestamp"
+          },
+          "expiresAt": {
+            "$ref": "#/components/schemas/Timestamp"
+          },
+          "signature": {
+            "$ref": "#/components/schemas/Signature"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Asset": {
+        "type": "object",
+        "required": [
+          "path",
+          "size",
+          "mimeType",
+          "hash"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 16777216
+          },
+          "mimeType": {
+            "type": "string",
+            "maxLength": 127
+          },
+          "hash": {
+            "$ref": "#/components/schemas/Hash"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Manifest": {
+        "type": "object",
+        "required": [
+          "protocolVersion",
+          "networkId",
+          "siteId",
+          "address",
+          "ownerId",
+          "ownerPublicKey",
+          "version",
+          "previousRootHash",
+          "entryPoint",
+          "files",
+          "redistribution",
+          "license",
+          "createdAt"
+        ],
+        "properties": {
+          "protocolVersion": {
+            "type": "integer",
+            "const": 1
+          },
+          "networkId": {
+            "$ref": "#/components/schemas/NetworkId"
+          },
+          "siteId": {
+            "$ref": "#/components/schemas/Hash"
+          },
+          "address": {
+            "$ref": "#/components/schemas/Address"
+          },
+          "ownerId": {
+            "$ref": "#/components/schemas/Hash"
+          },
+          "ownerPublicKey": {
+            "$ref": "#/components/schemas/PublicKey"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "previousRootHash": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Hash"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "entryPoint": {
+            "type": "string"
+          },
+          "files": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 512,
+            "items": {
+              "$ref": "#/components/schemas/Asset"
+            }
+          },
+          "redistribution": {
+            "type": "boolean"
+          },
+          "license": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/Timestamp"
+          }
+        },
+        "additionalProperties": false
+      },
+      "SiteSubmission": {
+        "type": "object",
+        "required": [
+          "manifest",
+          "ownerSignature",
+          "serverId",
+          "serverSignature"
+        ],
+        "properties": {
+          "manifest": {
+            "$ref": "#/components/schemas/Manifest"
+          },
+          "ownerSignature": {
+            "$ref": "#/components/schemas/Signature"
+          },
+          "serverId": {
+            "$ref": "#/components/schemas/Hash"
+          },
+          "serverSignature": {
+            "$ref": "#/components/schemas/Signature"
+          }
+        },
+        "additionalProperties": false
+      },
+      "SiteRecord": {
+        "type": "object",
+        "required": [
+          "manifest",
+          "ownerSignature",
+          "rootHash",
+          "issuedAt",
+          "expiresAt",
+          "signature"
+        ],
+        "properties": {
+          "manifest": {
+            "$ref": "#/components/schemas/Manifest"
+          },
+          "ownerSignature": {
+            "$ref": "#/components/schemas/Signature"
+          },
+          "rootHash": {
+            "$ref": "#/components/schemas/Hash"
+          },
+          "issuedAt": {
+            "$ref": "#/components/schemas/Timestamp"
+          },
+          "expiresAt": {
+            "$ref": "#/components/schemas/Timestamp"
+          },
+          "unpublished": {
+            "const": true
+          },
+          "signature": {
+            "$ref": "#/components/schemas/Signature"
+          }
+        },
+        "additionalProperties": false
+      },
+      "SitePage": {
+        "type": "object",
+        "required": [
+          "records",
+          "next"
+        ],
+        "properties": {
+          "records": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteRecord"
+            },
+            "maxItems": 12
+          },
+          "next": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Hash"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "UnpublishRequest": {
+        "type": "object",
+        "required": [
+          "protocolVersion",
+          "networkId",
+          "siteId",
+          "version",
+          "previousRootHash",
+          "createdAt"
+        ],
+        "properties": {
+          "protocolVersion": {
+            "type": "integer",
+            "const": 1
+          },
+          "networkId": {
+            "$ref": "#/components/schemas/NetworkId"
+          },
+          "siteId": {
+            "$ref": "#/components/schemas/Hash"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "previousRootHash": {
+            "$ref": "#/components/schemas/Hash"
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/Timestamp"
+          }
+        },
+        "additionalProperties": false
+      },
+      "UnpublishSubmission": {
+        "type": "object",
+        "required": [
+          "request",
+          "ownerSignature",
+          "serverId",
+          "serverSignature"
+        ],
+        "properties": {
+          "request": {
+            "$ref": "#/components/schemas/UnpublishRequest"
+          },
+          "ownerSignature": {
+            "$ref": "#/components/schemas/Signature"
+          },
+          "serverId": {
+            "$ref": "#/components/schemas/Hash"
+          },
+          "serverSignature": {
+            "$ref": "#/components/schemas/Signature"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Registration": {
+        "type": "object",
+        "required": [
+          "protocolVersion",
+          "networkId",
+          "nodeId",
+          "publicKey",
+          "wireguardPublicKey",
+          "endpoint",
+          "createdAt"
+        ],
+        "properties": {
+          "protocolVersion": {
+            "type": "integer",
+            "const": 1
+          },
+          "networkId": {
+            "$ref": "#/components/schemas/NetworkId"
+          },
+          "nodeId": {
+            "$ref": "#/components/schemas/Hash"
+          },
+          "publicKey": {
+            "$ref": "#/components/schemas/PublicKey"
+          },
+          "wireguardPublicKey": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "endpoint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "vpnEndpoint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/Timestamp"
+          }
+        },
+        "additionalProperties": false
+      },
+      "NodeSubmission": {
+        "type": "object",
+        "required": [
+          "registration",
+          "signature"
+        ],
+        "properties": {
+          "registration": {
+            "$ref": "#/components/schemas/Registration"
+          },
+          "signature": {
+            "$ref": "#/components/schemas/Signature"
+          }
+        },
+        "additionalProperties": false
+      },
+      "NodeSelector": {
+        "type": "object",
+        "required": [
+          "nodeId"
+        ],
+        "properties": {
+          "nodeId": {
+            "$ref": "#/components/schemas/Hash"
+          }
+        },
+        "additionalProperties": false
+      },
+      "NodeLease": {
+        "type": "object",
+        "required": [
+          "protocolVersion",
+          "networkId",
+          "nodeId",
+          "publicKey",
+          "wireguardPublicKey",
+          "endpoint",
+          "vpnEndpoint",
+          "ipv4",
+          "ipv6",
+          "tier",
+          "status",
+          "issuedAt",
+          "expiresAt",
+          "signature"
+        ],
+        "properties": {
+          "protocolVersion": {
+            "type": "integer",
+            "const": 1
+          },
+          "networkId": {
+            "$ref": "#/components/schemas/NetworkId"
+          },
+          "nodeId": {
+            "$ref": "#/components/schemas/Hash"
+          },
+          "publicKey": {
+            "$ref": "#/components/schemas/PublicKey"
+          },
+          "wireguardPublicKey": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "endpoint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "vpnEndpoint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ipv4": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "ipv4"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ipv6": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "ipv6"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tier": {
+            "type": "integer",
+            "enum": [
+              2,
+              3
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "revoked"
+            ]
+          },
+          "issuedAt": {
+            "$ref": "#/components/schemas/Timestamp"
+          },
+          "expiresAt": {
+            "$ref": "#/components/schemas/Timestamp"
+          },
+          "signature": {
+            "$ref": "#/components/schemas/Signature"
+          }
+        },
+        "additionalProperties": false
+      },
+      "NodePage": {
+        "type": "object",
+        "required": [
+          "nodes",
+          "next"
+        ],
+        "properties": {
+          "nodes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NodeLease"
+            },
+            "maxItems": 100
+          },
+          "next": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Hash"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "Error": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": [
+              "code",
+              "message"
+            ],
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "securitySchemes": {
+      "adminBearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "responses": {
+      "Error": {
+        "description": "API エラー",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    }
+  }
+}

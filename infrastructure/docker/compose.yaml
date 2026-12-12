@@ -1,0 +1,15 @@
+services:
+  pexte:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/Dockerfile
+    volumes:
+      - "${MINERAL_CONFIG_DIR:?set MINERAL_CONFIG_DIR}:/etc/mineral:ro"
+      - "${MINERAL_DATA_DIR:?set MINERAL_DATA_DIR}:/var/lib/mineral"
+    ports:
+      - "127.0.0.1:8788:8788"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL

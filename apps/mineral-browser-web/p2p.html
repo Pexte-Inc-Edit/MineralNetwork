@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https: http://127.0.0.1:* http://[::1]:*; base-uri 'none'; form-action 'none'">
+<title>ピア共有 | MineralBrowser</title>
+<link rel="stylesheet" href="./p2p.css">
+<main>
+  <header>
+    <a href="./">MineralBrowser</a>
+    <h1>ピア共有</h1>
+    <p>相手の指紋を、本人と確認できる方法で交換してください。接続コードには直接接続用のネットワーク情報が含まれます。</p>
+  </header>
+  <section aria-label="共有設定" class="controls">
+    <label for="level">接続レベル</label>
+    <select id="level">
+      <option value="5">5 · STRICT</option>
+      <option value="4">4 · TRUST FIRST</option>
+      <option value="3">3 · BALANCED</option>
+      <option value="2">2 · P2P FIRST</option>
+      <option value="1">1 · FREE</option>
+    </select>
+    <label for="fingerprint">自分の指紋</label>
+    <input id="fingerprint" readonly spellcheck="false" autocomplete="off">
+    <label for="peer">相手の指紋</label>
+    <input id="peer" autocomplete="off" spellcheck="false" maxlength="64">
+  </section>
+  <div class="columns">
+    <section class="controls">
+      <h2>ファイルを送る</h2>
+      <label for="source">取得元</label>
+      <select id="source"></select>
+      <label for="address">サイトのアドレス</label>
+      <input id="address" placeholder="example.mineral" autocomplete="off" spellcheck="false" maxlength="253">
+      <label for="path">ファイルパス</label>
+      <input id="path" placeholder="省略すると最初のページ" autocomplete="off" spellcheck="false" maxlength="240">
+      <button id="offer" type="button" disabled>オファーを作成</button>
+    </section>
+    <section class="controls">
+      <h2>接続コード</h2>
+      <label for="input-code">相手から受け取ったコード</label>
+      <textarea id="input-code" rows="4" autocomplete="off" spellcheck="false" maxlength="32000"></textarea>
+      <div class="actions">
+        <button id="answer" type="button" disabled>オファーに応答</button>
+        <button id="connect" type="button" disabled>応答を適用</button>
+      </div>
+      <label for="output-code">相手へ渡すコード</label>
+      <textarea id="output-code" rows="4" readonly spellcheck="false"></textarea>
+    </section>
+  </div>
+  <footer>
+    <output id="status" role="status">ネットワーク設定を読み込んでいます。</output>
+    <div class="actions">
+      <button id="stop" type="button" disabled>切断</button>
+      <a id="download" hidden>検証済みファイルを保存</a>
+    </div>
+  </footer>
+</main>
+<script type="module" src="./p2p.mjs"></script>
+</html>

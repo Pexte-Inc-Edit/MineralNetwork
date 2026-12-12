@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; img-src data:; frame-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#1d192b">
+  <title>MineralBrowser</title>
+  <link rel="stylesheet" href="../../styles.css">
+  <link rel="stylesheet" href="./reader.css">
+  <script type="module" src="./shell.mjs"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"></span>MineralBrowser</div>
+      <label class="level">セキュリティ <select id="level" aria-label="セキュリティレベル">
+        <option value="1">1 · FREE</option><option value="2">2 · P2P FIRST</option>
+        <option value="3">3 · BALANCED</option><option value="4">4 · TRUST FIRST</option>
+        <option value="5" selected>5 · STRICT</option>
+      </select></label>
+    </div>
+  </header>
+  <main class="container">
+    <nav class="tabbar" aria-label="タブ"><div id="tabs"></div><button id="new-tab" type="button" aria-label="タブを追加">＋</button></nav>
+    <form class="addressbar" id="address-form">
+      <label for="address">MineralNetwork サイト</label>
+      <div class="addressbar-inputs">
+        <div class="navigation" aria-label="ページ移動">
+          <button id="back" type="button" aria-label="戻る" disabled>←</button>
+          <button id="forward" type="button" aria-label="進む" disabled>→</button>
+          <button id="reload" type="button" aria-label="再読み込み" disabled>↻</button>
+          <button id="home" type="button" aria-label="ホーム" disabled>⌂</button>
+        </div>
+        <input id="address" inputmode="url" autocomplete="off" spellcheck="false" autocapitalize="none" placeholder="hello.mineral" maxlength="253" required>
+        <button id="open" type="submit" disabled>開く</button>
+      </div>
+    </form>
+    <div class="layout">
+      <section class="viewer" aria-labelledby="viewer-title">
+        <header class="panel-header"><h1 id="viewer-title">サイト</h1><span class="view-address" id="view-address"></span></header>
+        <div class="viewer-content">
+          <div class="empty-state" id="empty-state"><p class="state-title" id="state-title" role="status">接続設定を読み込み中</p><p class="state-copy" id="state-copy"></p></div>
+          <iframe id="site-frame" title="検証済みサイト" sandbox referrerpolicy="no-referrer" hidden></iframe>
+        </div>
+      </section>
+      <aside class="sidebar" aria-labelledby="details-title">
+        <h2 id="details-title">検証情報</h2>
+        <p class="verification" id="verification" data-state="neutral" role="status">未検証</p>
+        <dl class="details">
+          <div><dt>公開者 ID</dt><dd id="detail-owner">—</dd></div>
+          <div><dt>Root Hash</dt><dd id="detail-hash">—</dd></div>
+          <div><dt>公開バージョン</dt><dd id="detail-version">—</dd></div>
+          <div><dt>配信元</dt><dd id="detail-source">—</dd></div>
+        </dl>
+        <nav id="page-links" class="source" aria-label="サイト内リンク" hidden><h3>サイト内リンク</h3><div id="links"></div></nav>
+        <section id="downloads" class="source" hidden><h3>ダウンロード</h3><div id="download-files"></div><p id="download-status" role="status"></p></section>
+        <section class="source"><h3>ブックマーク</h3><button id="bookmark" type="button" disabled>このページを追加</button><div id="bookmarks"></div></section>
+      </aside>
+    </div>
+    <footer><button id="clear-history" type="button">このセッションの履歴を消去</button> <button id="theme" type="button">ダークテーマ</button> <a href="./p2p.html">P2P 共有</a></footer>
+  </main>
+</body>
+</html>

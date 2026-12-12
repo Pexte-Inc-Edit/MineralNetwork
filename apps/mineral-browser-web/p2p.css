@@ -1,0 +1,25 @@
+:root {
+  color-scheme: light dark;
+  font-family: system-ui, sans-serif;
+  color: CanvasText;
+  background: Canvas;
+}
+
+body { margin: 0; }
+main { box-sizing: border-box; max-width: 68rem; margin: auto; padding: clamp(1rem, 4vw, 3rem); }
+header { margin-bottom: 1.5rem; }
+h1 { margin-block: .6rem; }
+h2 { margin: 0 0 .5rem; font-size: 1.15rem; }
+p { max-width: 50rem; line-height: 1.65; }
+a { color: LinkText; }
+.columns { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-block: 1rem; }
+.controls { display: grid; align-content: start; gap: .5rem; padding: 1rem; min-width: 0; border: 1px solid GrayText; border-radius: .5rem; }
+.actions { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; }
+input, select, button, textarea { padding: .5rem; font: inherit; }
+textarea { resize: vertical; }
+input[readonly], textarea { font-family: ui-monospace, monospace; }
+button { justify-self: start; }
+button:enabled { cursor: pointer; }
+footer { display: grid; gap: .75rem; }
+output { line-height: 1.5; }
+@media (max-width: 38rem) { .columns { grid-template-columns: 1fr; } }

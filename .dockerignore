@@ -1,0 +1,10 @@
+.git
+.mineral
+.wrangler
+**/.dev.vars
+dist
+node_modules
+**/*.sqlite*
+**/*.key
+**/*.pem
+**/.env*
