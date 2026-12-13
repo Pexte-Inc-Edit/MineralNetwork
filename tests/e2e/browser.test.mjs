@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { startLocalNetwork } from '../../scripts/local.mjs';
+import { launchChromium } from './chromium.mjs';
 
 async function until(check, name) {
   for (let attempt = 0; attempt < 100; attempt++) {
@@ -18,24 +18,8 @@ async function until(check, name) {
 }
 
 async function chromium(context, executable, directory) {
-  const profile = join(directory, 'headless');
-  const child = spawn(executable, ['--headless=new', '--remote-debugging-port=0', '--disable-background-networking',
-    `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check', 'about:blank'], { stdio: 'ignore', windowsHide: true });
-  let launchError;
-  child.once('error', (error) => { launchError = error; });
-  context.after(async () => {
-    if (child.pid && child.exitCode === null && child.signalCode === null) {
-      const exited = once(child, 'exit');
-      child.kill();
-      await exited;
-    }
-  });
-  const port = await until(async () => {
-    if (launchError) throw launchError;
-    if (child.exitCode !== null) throw new Error(`Chromium exited with ${child.exitCode}`);
-    try { return (await readFile(join(profile, 'DevToolsActivePort'), 'utf8')).split('\n')[0]; }
-    catch (error) { if (!['ENOENT', 'EBUSY'].includes(error.code)) throw error; return null; }
-  }, 'Chromium');
+  const { port, close } = await launchChromium(executable, join(directory, 'headless'));
+  context.after(close);
   const response = await fetch(`http://127.0.0.1:${port}/json/list`, { signal: AbortSignal.timeout(3000) });
   const targets = await response.json();
   const ws = new WebSocket(targets.find(({ type }) => type === 'page').webSocketDebuggerUrl);
@@ -62,7 +46,7 @@ async function chromium(context, executable, directory) {
 }
 
 test('MineralBrowser displays verified pages and removes the frame on a policy change', {
-  skip: !process.env.MINERAL_CHROMIUM, timeout: 35_000,
+  skip: !process.env.MINERAL_CHROMIUM, timeout: 45_000,
 }, async (context) => {
   const directory = await mkdtemp(join(tmpdir(), 'mineral-browser-test-'));
   const network = await startLocalNetwork({ directory, portBase: 39000 + process.pid % 1000 * 6 });

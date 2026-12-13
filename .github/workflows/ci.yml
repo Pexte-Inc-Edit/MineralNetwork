@@ -8,8 +8,9 @@ permissions:
 jobs:
   node:
     strategy:
+      fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-24.04, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -19,12 +20,14 @@ jobs:
       - run: npm run check
       - if: runner.os == 'Linux'
         run: |
-          if command -v google-chrome > /dev/null; then echo "MINERAL_CHROMIUM=$(command -v google-chrome)" >> "$GITHUB_ENV"; fi
+          chrome=$(command -v google-chrome)
+          echo "MINERAL_CHROMIUM=$chrome" >> "$GITHUB_ENV"
       - if: runner.os == 'Windows'
         shell: pwsh
         run: |
           $chrome = Join-Path $env:ProgramFiles 'Google\Chrome\Application\chrome.exe'
-          if (Test-Path -LiteralPath $chrome) { "MINERAL_CHROMIUM=$chrome" >> $env:GITHUB_ENV }
+          if (!(Test-Path -LiteralPath $chrome)) { throw 'Chrome is required for browser integration tests' }
+          "MINERAL_CHROMIUM=$chrome" >> $env:GITHUB_ENV
       - run: npm test
       - run: npm run build
       - run: npm run pack:pexte

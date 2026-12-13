@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { mkdir, mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -8,6 +7,7 @@ import { test } from 'node:test';
 import { setTimeout as delay } from 'node:timers/promises';
 import { createManifest, signManifest } from '../../packages/mineral-sdk-ts/index.mjs';
 import { startLocalNetwork } from '../../scripts/local.mjs';
+import { launchChromium } from './chromium.mjs';
 
 async function eventually(check, what) {
   for (let attempt = 0; attempt < 125; attempt += 1) {
@@ -19,27 +19,13 @@ async function eventually(check, what) {
 }
 
 async function startChrome(directory) {
-  const profile = join(directory, 'chrome-profile');
-  const child = spawn(process.env.MINERAL_CHROMIUM, ['--headless=new', '--remote-debugging-port=0', '--disable-background-networking',
-    `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check', 'about:blank'], { stdio: 'ignore', windowsHide: true });
+  const { port, close: closeChromium } = await launchChromium(process.env.MINERAL_CHROMIUM, join(directory, 'chrome-profile'));
   let ws;
-  let error;
-  child.once('error', (failure) => { error = failure; });
   const close = async () => {
     ws?.close();
-    if (child.exitCode === null && child.signalCode === null && !error) {
-      const exited = once(child, 'exit');
-      child.kill();
-      await exited;
-    }
+    await closeChromium();
   };
   try {
-    const port = await eventually(async () => {
-      if (error) throw error;
-      if (child.exitCode !== null) throw new Error('Chromium exited before its debugger was available');
-      try { return (await readFile(join(profile, 'DevToolsActivePort'), 'utf8')).split('\n')[0]; }
-      catch (failure) { if (!['ENOENT', 'EBUSY'].includes(failure.code)) throw failure; return null; }
-    }, 'Chromium debugging port');
     const details = await (await fetch(`http://127.0.0.1:${port}/json/version`, { signal: AbortSignal.timeout(3000) })).json();
     ws = new WebSocket(details.webSocketDebuggerUrl);
     await once(ws, 'open');

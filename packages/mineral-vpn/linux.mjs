@@ -1,10 +1,23 @@
-import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { lstatSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { wireGuardConfig, tunnelName } from './index.mjs';
 import { assertNoRouteCollisions, command, runCleanups } from './os.mjs';
 
 const tableName = 'mineralvpn';
+const wireGuardDirectory = '/etc/wireguard';
+
+function privateConfigDirectory(fallback) {
+  // Ubuntu's wg AppArmor profile permits configuration under /etc/wireguard.
+  const parent = lstatSync(wireGuardDirectory, { throwIfNoEntry: false });
+  if (!parent?.isDirectory() || parent.uid !== 0 || (parent.mode & 0o022)) return fallback;
+  try {
+    return mkdtempSync(join(wireGuardDirectory, 'mineralvpn-'));
+  } catch (error) {
+    if (['EACCES', 'ENOENT', 'EROFS'].includes(error.code)) return fallback;
+    throw error;
+  }
+}
 
 export function linuxFirewall(policy, now = Date.now()) {
   const seconds = Math.floor((policy.expiresAt - now) / 1000);
@@ -61,10 +74,12 @@ export async function startLinux(policy, startDNS) {
     assertNoRouteCollisions(policy, JSON.parse(output).map((route) => route.dst), family);
   }
   const temporary = mkdtempSync(join(tmpdir(), 'mineralvpn-'));
-  const conf = join(temporary, tunnelName + '.conf');
   const firewall = join(temporary, tunnelName + '.nft');
   const cleanup = [];
+  let configDirectory = temporary;
   try {
+    configDirectory = privateConfigDirectory(temporary);
+    const conf = join(configDirectory, tunnelName + '.conf');
     writeFileSync(conf, wireGuardConfig(policy, 'linux'), { mode: 0o600, flag: 'wx' });
     command('ip', ['link', 'add', 'dev', tunnelName, 'type', 'wireguard']);
     cleanup.unshift(() => command('ip', ['link', 'del', 'dev', tunnelName]));
@@ -97,7 +112,11 @@ export async function startLinux(policy, startDNS) {
     }
     throw error;
   } finally {
-    rmSync(temporary, { recursive: true, force: true });
+    try {
+      if (configDirectory !== temporary) rmSync(configDirectory, { recursive: true, force: true });
+    } finally {
+      rmSync(temporary, { recursive: true, force: true });
+    }
   }
 }
 
