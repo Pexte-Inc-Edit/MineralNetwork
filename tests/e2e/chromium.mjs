@@ -27,7 +27,7 @@ export async function devToolsJson(port, path) {
 
 export async function launchChromium(executable, profile) {
   const args = ['--headless=new', '--remote-debugging-port=0', '--remote-debugging-address=127.0.0.1',
-    '--disable-background-networking', `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check'];
+    '--disable-background-networking', '--no-proxy-server', `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check'];
   const child = spawn(executable, [...args, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'], windowsHide: true });
   let output = '';
   child.stderr.setEncoding('utf8');

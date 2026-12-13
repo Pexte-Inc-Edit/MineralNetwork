@@ -80,7 +80,7 @@ test('two Chromium contexts exchange an authenticated WebRTC offer and verify a 
   let network;
   let stage = 'starting the local network';
   try {
-    network = await startLocalNetwork({ directory, portBase: 54000 + process.pid % 500 * 6 });
+    network = await startLocalNetwork({ directory, portBase: 46000 + process.pid % 250 * 6 });
     stage = 'publishing the transfer fixture';
     const address = 'webrtc.mineral';
     const bytes = Buffer.alloc(400 * 1024);
@@ -108,7 +108,11 @@ test('two Chromium contexts exchange an authenticated WebRTC offer and verify a 
     assert.notEqual(senderId, receiverId);
     assert.equal(await sender("document.querySelector('#offer').disabled"), true);
     stage = 'exchanging authenticated WebRTC signaling';
-    await sender(`${level('2')}; ${fill('#peer', receiverId)}; ${fill('#address', address)}; ${fill('#path', 'payload.bin')}; ${click('#offer')}`);
+    await sender(level('2'));
+    const publisherOrigin = JSON.stringify(network.servers[0]);
+    const source = await sender(`[...document.querySelector('#source').options].find(option => option.label.endsWith(${publisherOrigin}))?.value`);
+    assert.ok(source, 'The publishing PexteServer is present in the authorized source list');
+    await sender(`${fill('#source', source)}; ${fill('#peer', receiverId)}; ${fill('#address', address)}; ${fill('#path', 'payload.bin')}; ${click('#offer')}`);
     const offerText = await eventually(() => sender(valueOf('#output-code')), 'signed offer').catch(async (error) => {
       throw new Error(`${error.message}. Sender: ${await sender(status)}`);
     });
