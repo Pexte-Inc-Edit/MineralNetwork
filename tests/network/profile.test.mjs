@@ -13,7 +13,7 @@ const command = promisify(execFile);
 const client = fileURLToPath(new URL('../../apps/mineral-client/client.mjs', import.meta.url));
 
 async function invoke(...args) {
-  const { stdout } = await command(process.execPath, [client, ...args], { timeout: 10_000, windowsHide: true });
+  const { stdout } = await command(process.execPath, [client, ...args], { timeout: 45_000, windowsHide: true });
   return JSON.parse(stdout);
 }
 

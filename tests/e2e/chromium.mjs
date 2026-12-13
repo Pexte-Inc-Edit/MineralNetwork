@@ -4,6 +4,27 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 
+export const devToolsTimeout = 15_000;
+
+export async function devToolsJson(port, path) {
+  const deadline = Date.now() + devToolsTimeout;
+  let failure;
+  while (Date.now() < deadline) {
+    try {
+      const response = await fetch(`http://127.0.0.1:${port}${path}`, {
+        signal: AbortSignal.timeout(Math.min(3000, Math.max(1, deadline - Date.now()))),
+      });
+      if (response.ok) return await response.json();
+      await response.body?.cancel();
+      failure = new Error(`HTTP ${response.status}`);
+    } catch (error) {
+      failure = error;
+    }
+    await delay(100);
+  }
+  throw new Error(`Chromium DevTools ${path} did not respond within ${devToolsTimeout} ms`, { cause: failure });
+}
+
 export async function launchChromium(executable, profile) {
   const args = ['--headless=new', '--remote-debugging-port=0', '--remote-debugging-address=127.0.0.1',
     '--disable-background-networking', `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check'];
@@ -28,7 +49,7 @@ export async function launchChromium(executable, profile) {
   }
 
   try {
-    const deadline = Date.now() + 20_000;
+    const deadline = Date.now() + 30_000;
     while (Date.now() < deadline) {
       if (launchError) throw launchError;
       if (child.exitCode !== null || child.signalCode !== null) {

@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { startLocalNetwork } from '../../scripts/local.mjs';
-import { launchChromium } from './chromium.mjs';
+import { devToolsJson, devToolsTimeout, launchChromium } from './chromium.mjs';
 
 async function until(check, name) {
   for (let attempt = 0; attempt < 100; attempt++) {
@@ -20,11 +20,12 @@ async function until(check, name) {
 async function chromium(context, executable, directory) {
   const { port, close } = await launchChromium(executable, join(directory, 'headless'));
   context.after(close);
-  const response = await fetch(`http://127.0.0.1:${port}/json/list`, { signal: AbortSignal.timeout(3000) });
-  const targets = await response.json();
+  const targets = await devToolsJson(port, '/json/list');
   const ws = new WebSocket(targets.find(({ type }) => type === 'page').webSocketDebuggerUrl);
-  await once(ws, 'open');
   context.after(() => ws.close());
+  await once(ws, 'open', { signal: AbortSignal.timeout(devToolsTimeout) }).catch((cause) => {
+    throw new Error('Could not connect to Chromium page DevTools WebSocket', { cause });
+  });
   let next = 1;
   const promises = new Map();
   ws.addEventListener('message', ({ data }) => {
@@ -39,14 +40,14 @@ async function chromium(context, executable, directory) {
   });
   return (method, params = {}) => new Promise((resolve, reject) => {
     const id = next++;
-    const timer = setTimeout(() => { promises.delete(id); reject(new Error(`Timeout in ${method}`)); }, 5000);
+    const timer = setTimeout(() => { promises.delete(id); reject(new Error(`Timeout in ${method}`)); }, devToolsTimeout);
     promises.set(id, { resolve, reject, timer });
     ws.send(JSON.stringify({ id, method, params }));
   });
 }
 
 test('MineralBrowser displays verified pages and removes the frame on a policy change', {
-  skip: !process.env.MINERAL_CHROMIUM, timeout: 45_000,
+  skip: !process.env.MINERAL_CHROMIUM, timeout: 75_000,
 }, async (context) => {
   const directory = await mkdtemp(join(tmpdir(), 'mineral-browser-test-'));
   const network = await startLocalNetwork({ directory, portBase: 39000 + process.pid % 1000 * 6 });

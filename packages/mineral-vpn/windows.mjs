@@ -12,9 +12,10 @@ const powershell = join(systemRoot, 'System32', 'WindowsPowerShell', 'v1.0', 'po
 const service = 'WireGuardTunnel$' + tunnelName;
 const firewallGroup = 'MineralVPN-' + tunnelName;
 const dnsRule = 'MineralDNS-' + tunnelName;
+const dpapiTimeout = 30_000;
 export const windowsWireGuard = () => wireGuardControl(wg);
 
-function ps(script, data = {}) {
+function ps(script, data = {}, timeout) {
   const program = [
     '$ErrorActionPreference = "Stop"',
     '[Console]::InputEncoding = [System.Text.UTF8Encoding]::new($false)',
@@ -23,7 +24,7 @@ function ps(script, data = {}) {
     script,
   ].join('\n');
   return command(powershell, ['-NoProfile', '-NonInteractive', '-EncodedCommand',
-    Buffer.from(program, 'utf16le').toString('base64')], JSON.stringify(data)).trim();
+    Buffer.from(program, 'utf16le').toString('base64')], JSON.stringify(data), timeout).trim();
 }
 
 function secureTemporaryDirectory() {
@@ -49,7 +50,7 @@ export function protectUserSecret(value) {
     '$scope = [System.Security.Cryptography.DataProtectionScope]::CurrentUser',
     '$cipher = [System.Security.Cryptography.ProtectedData]::Protect($data, $null, $scope)',
     '[Convert]::ToBase64String($cipher)',
-  ].join('\n'), { value: JSON.stringify(value) });
+  ].join('\n'), { value: JSON.stringify(value) }, dpapiTimeout);
 }
 
 export function unprotectUserSecret(value) {
@@ -59,7 +60,7 @@ export function unprotectUserSecret(value) {
     '$scope = [System.Security.Cryptography.DataProtectionScope]::CurrentUser',
     '$plain = [System.Security.Cryptography.ProtectedData]::Unprotect($data, $null, $scope)',
     '[Text.Encoding]::UTF8.GetString($plain)',
-  ].join('\n'), { value }));
+  ].join('\n'), { value }, dpapiTimeout));
 }
 
 function preflight(policy) {

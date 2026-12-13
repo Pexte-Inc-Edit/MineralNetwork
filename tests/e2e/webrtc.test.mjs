@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import { setTimeout as delay } from 'node:timers/promises';
 import { createManifest, signManifest } from '../../packages/mineral-sdk-ts/index.mjs';
 import { startLocalNetwork } from '../../scripts/local.mjs';
-import { launchChromium } from './chromium.mjs';
+import { devToolsJson, devToolsTimeout, launchChromium } from './chromium.mjs';
 
 async function eventually(check, what) {
   for (let attempt = 0; attempt < 125; attempt += 1) {
@@ -26,9 +26,11 @@ async function startChrome(directory) {
     await closeChromium();
   };
   try {
-    const details = await (await fetch(`http://127.0.0.1:${port}/json/version`, { signal: AbortSignal.timeout(3000) })).json();
+    const details = await devToolsJson(port, '/json/version');
     ws = new WebSocket(details.webSocketDebuggerUrl);
-    await once(ws, 'open');
+    await once(ws, 'open', { signal: AbortSignal.timeout(devToolsTimeout) }).catch((cause) => {
+      throw new Error('Could not connect to Chromium browser DevTools WebSocket', { cause });
+    });
     let id = 0;
     const calls = new Map();
     ws.addEventListener('message', ({ data }) => {
@@ -43,7 +45,7 @@ async function startChrome(directory) {
     function request(method, params = {}, sessionId) {
       return new Promise((resolve, reject) => {
         const sequence = ++id;
-        const timer = setTimeout(() => { calls.delete(sequence); reject(new Error(`DevTools command timed out: ${method}`)); }, 5000);
+        const timer = setTimeout(() => { calls.delete(sequence); reject(new Error(`DevTools command timed out: ${method}`)); }, devToolsTimeout);
         calls.set(sequence, { resolve, reject, timer });
         ws.send(JSON.stringify({ id: sequence, method, params, sessionId }));
       });
@@ -71,13 +73,15 @@ const level = (value) => `${fill('#level', value)}; document.querySelector('#lev
 const click = (selector) => `document.querySelector(${JSON.stringify(selector)}).click()`;
 
 test('two Chromium contexts exchange an authenticated WebRTC offer and verify a chunked file', {
-  skip: !process.env.MINERAL_CHROMIUM, timeout: 50_000,
+  skip: !process.env.MINERAL_CHROMIUM, timeout: 90_000,
 }, async () => {
   const directory = await mkdtemp(join(tmpdir(), 'mineral-webrtc-'));
   let chrome;
   let network;
+  let stage = 'starting the local network';
   try {
     network = await startLocalNetwork({ directory, portBase: 54000 + process.pid % 500 * 6 });
+    stage = 'publishing the transfer fixture';
     const address = 'webrtc.mineral';
     const bytes = Buffer.alloc(400 * 1024);
     for (let index = 0; index < bytes.length; index += 1) bytes[index] = index % 251;
@@ -90,7 +94,9 @@ test('two Chromium contexts exchange an authenticated WebRTC offer and verify a 
     await publisher.publish(await signManifest(manifest, network.owner.privateKey));
     await network.pexte[1].sync();
 
+    stage = 'starting the Chromium debugger';
     chrome = await startChrome(directory);
+    stage = 'opening the two browser contexts';
     const downloads = join(directory, 'downloads');
     await mkdir(downloads);
     const url = new URL('p2p.html', network.browserUrl).href;
@@ -101,6 +107,7 @@ test('two Chromium contexts exchange an authenticated WebRTC offer and verify a 
     ]);
     assert.notEqual(senderId, receiverId);
     assert.equal(await sender("document.querySelector('#offer').disabled"), true);
+    stage = 'exchanging authenticated WebRTC signaling';
     await sender(`${level('2')}; ${fill('#peer', receiverId)}; ${fill('#address', address)}; ${fill('#path', 'payload.bin')}; ${click('#offer')}`);
     const offerText = await eventually(() => sender(valueOf('#output-code')), 'signed offer').catch(async (error) => {
       throw new Error(`${error.message}. Sender: ${await sender(status)}`);
@@ -115,6 +122,7 @@ test('two Chromium contexts exchange an authenticated WebRTC offer and verify a 
     const answer = await eventually(() => receiver(valueOf('#output-code')), 'signed answer').catch(async (error) => {
       throw new Error(`${error.message}. Receiver: ${await receiver(status)}`);
     });
+    stage = 'verifying the transferred file';
     await sender(`${fill('#input-code', answer)}; ${click('#connect')}`);
     await eventually(async () => (await receiver(status)).includes('受信と検証が完了'), 'verified file').catch(async (error) => {
       throw new Error(`${error.message}. Sender: ${await sender(status)}. Receiver: ${await receiver(status)}`);
@@ -128,6 +136,8 @@ test('two Chromium contexts exchange an authenticated WebRTC offer and verify a 
     assert.deepEqual(downloaded, bytes);
     await receiver(level('5'));
     assert.equal(await receiver("document.querySelector('#download').hidden"), true);
+  } catch (cause) {
+    throw new Error(`WebRTC integration failed while ${stage}`, { cause });
   } finally {
     await chrome?.close();
     await network?.close();

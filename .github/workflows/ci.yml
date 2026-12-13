@@ -28,7 +28,10 @@ jobs:
           $chrome = Join-Path $env:ProgramFiles 'Google\Chrome\Application\chrome.exe'
           if (!(Test-Path -LiteralPath $chrome)) { throw 'Chrome is required for browser integration tests' }
           "MINERAL_CHROMIUM=$chrome" >> $env:GITHUB_ENV
-      - run: npm test
+      - if: runner.os == 'Linux'
+        run: npm test
+      - if: runner.os == 'Windows'
+        run: npm test -- --test-concurrency=1
       - run: npm run build
       - run: npm run pack:pexte
       - uses: actions/upload-artifact@v4

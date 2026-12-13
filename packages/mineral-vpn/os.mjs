@@ -2,9 +2,9 @@ import { spawnSync } from 'node:child_process';
 import { contains, ipValue, parseCIDR } from './ip.mjs';
 import { tunnelName } from './index.mjs';
 
-export function command(executable, args, input) {
+export function command(executable, args, input, timeout = 10_000) {
   const result = spawnSync(executable, args, {
-    encoding: 'utf8', input, windowsHide: true, timeout: 10_000, maxBuffer: 1024 * 1024,
+    encoding: 'utf8', input, windowsHide: true, timeout, maxBuffer: 1024 * 1024,
   });
   if (result.error) throw new Error(executable + ' failed: ' + result.error.message);
   if (result.status !== 0) {
