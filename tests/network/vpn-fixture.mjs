@@ -25,10 +25,11 @@ export async function vpnFixture(now = Date.now()) {
     };
     return { ...unsigned, signature: await sign(root.privateKey, { purpose: 'node-lease', lease: unsigned }) };
   }
-  const [leaseA, leaseB, leaseC] = await Promise.all([
+  const [leaseA, leaseB, leaseC, leaseAWithoutEndpoint] = await Promise.all([
     lease(a, 2, 3, '10.200.1.2:51880'),
     lease(b, 3, 3, '10.200.2.2:51880'),
     lease(c, 4, 2, '10.200.2.3:51881'),
+    lease(a, 2, 3, null),
   ]);
   const settings = {
     protocolVersion: 1, networkId, rootPublicKey: root.publicKey, level: 1, listenPort: 51880,
@@ -40,7 +41,7 @@ export async function vpnFixture(now = Date.now()) {
     inbound: [{ nodeIds: [a.id], port: 30049, protocol: 'tcp' },
       ...['tcp', 'udp'].map((protocol) => ({ nodeIds: [a.id], port: 30047, protocol }))],
   };
-  return { a, b, c, leaseC, profileA, profileB, root };
+  return { a, b, c, leaseC, profileA, profileB, root, leaseAWithoutEndpoint };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
@@ -55,8 +56,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     host: '0.0.0.0',
     port: 9443,
   };
+  // One reachable responder learns the initiator's underlay endpoint during the direct test.
+  const directA = { ...fixture.profileA, localLease: fixture.leaseAWithoutEndpoint };
+  const directB = { ...fixture.profileB, peers: [fixture.leaseAWithoutEndpoint] };
   for (const [name, content] of [
-    ['a.identity', fixture.a], ['b.identity', fixture.b], ['a.json', fixture.profileA], ['b.json', fixture.profileB],
+    ['a.identity', fixture.a], ['b.identity', fixture.b], ['a.json', directA], ['b.json', directB],
     ['r.identity', fixture.c], ['r.json', relay],
   ]) {
     writeFileSync(join(directory, name), JSON.stringify(content) + '\n', { mode: 0o600, flag: 'wx' });

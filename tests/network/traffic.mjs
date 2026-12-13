@@ -42,7 +42,10 @@ if (process.argv[2] === 'serve') {
     return new Promise((resolve, reject) => {
       const socket = connect(remotePort, host);
       const chunks = [];
-      socket.setTimeout(timeout, () => socket.destroy(new Error('TCP timed out')));
+      socket.setTimeout(timeout, () => {
+        const stage = socket.connecting ? 'connect' : 'echo';
+        socket.destroy(new Error(`TCP ${stage} timed out for [${host}]:${remotePort}`));
+      });
       socket.once('error', reject);
       socket.once('connect', () => socket.end(message));
       socket.on('data', (data) => chunks.push(data));

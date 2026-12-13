@@ -5,7 +5,7 @@ if [ "$(id -u)" -ne 0 ]; then
   echo 'Run in a disposable Linux environment as root with node, ip, wg and nft installed.' >&2
   exit 1
 fi
-for tool in node ip wg nft sysctl; do
+for tool in node ip wg nft sysctl ss; do
   command -v "$tool" >/dev/null
 done
 cd "$(dirname "$0")/../.."
@@ -50,6 +50,33 @@ wait_for_endpoint() {
   return 1
 }
 
+wait_for_handshake() {
+  for attempt in $(seq 1 55); do
+    if ip netns exec "$1" wg show mineralvpn latest-handshakes |
+      awk 'NF == 2 && $2 > 0 { complete=1 } END { exit !complete }'; then return; fi
+    sleep 0.2
+  done
+  return 1
+}
+
+network_diagnostics() {
+  {
+    echo "$1 stage failed"
+    for ns in "$a" "$b"; do
+      echo "Namespace $ns"
+      for field in endpoints latest-handshakes transfer; do
+        ip netns exec "$ns" wg show mineralvpn "$field" || true
+      done
+      ip -n "$ns" route show || true
+      ip -n "$ns" -6 route show || true
+      ip netns exec "$ns" ss -natu || true
+    done
+    for log in a b traffic relay; do
+      if [ -f "$dir/$log.log" ]; then cat "$dir/$log.log"; fi
+    done
+  } >&2
+}
+
 for ns in "$a" "$b" "$router"; do
   ip netns add "$ns"
   ip -n "$ns" link set lo up
@@ -75,21 +102,27 @@ if [ "${MINERAL_TEST_RELAY:-0}" != "0" ]; then
   export NODE_EXTRA_CA_CERTS="$dir/relay-cert.pem"
 fi
 
-ip netns exec "$a" node apps/mineral-client/client.mjs run "$dir/a.json" "$dir/a.identity" >"$dir/a.log" 2>&1 &
-ap="$!"
 ip netns exec "$b" node apps/mineral-client/client.mjs run "$dir/b.json" "$dir/b.identity" >"$dir/b.log" 2>&1 &
 bp="$!"
-wait_for_log '"active": true' "$dir/a.log" "$ap"
 wait_for_log '"active": true' "$dir/b.log" "$bp"
+ip netns exec "$b" node tests/network/traffic.mjs serve >"$dir/traffic.log" 2>&1 &
+echo_pid="$!"
+wait_for_log '^ready$' "$dir/traffic.log" "$echo_pid"
+ip netns exec "$a" node apps/mineral-client/client.mjs run "$dir/a.json" "$dir/a.identity" >"$dir/a.log" 2>&1 &
+ap="$!"
+wait_for_log '"active": true' "$dir/a.log" "$ap"
 ip -n "$a" route get 100.109.0.3 | grep -q 'dev mineralvpn'
 ip -n "$a" -6 route get fd42:f1bf:3c10:1::3 | grep -q 'dev mineralvpn'
 test "$(ip -n "$a" route show default)" = "$default_before"
 
-ip netns exec "$b" node tests/network/traffic.mjs serve >"$dir/traffic.log" 2>&1 &
-echo_pid="$!"
-wait_for_log '^ready$' "$dir/traffic.log" "$echo_pid"
-ip netns exec "$a" node tests/network/traffic.mjs client
-ip netns exec "$a" wg show mineralvpn latest-handshakes | awk 'NF == 2 && $2 > 0 { ok=1 } END { exit !ok }'
+if ! wait_for_handshake "$a" || ! wait_for_handshake "$b"; then
+  network_diagnostics 'Direct WireGuard handshake'
+  exit 1
+fi
+if ! ip netns exec "$a" node tests/network/traffic.mjs client; then
+  network_diagnostics 'Direct traffic'
+  exit 1
+fi
 ip netns exec "$a" node tests/network/native-service.mjs "$dir/a.json"
 
 if [ "${MINERAL_TEST_RELAY:-0}" != "0" ]; then
@@ -112,6 +145,9 @@ for (const [filename, host] of [['a.json', '10.200.1.1'], ['b.json', '10.200.2.1
   const file = path.join(directory, filename);
   const config = JSON.parse(fs.readFileSync(file, 'utf8'));
   config.level = 2;
+  const fullLease = (nodeId) => relay.participants.find((participant) => participant.nodeId === nodeId);
+  config.localLease = fullLease(config.localLease.nodeId);
+  config.peers = config.peers.map((peer) => fullLease(peer.nodeId));
   config.relay = {
     host, port: relay.port, lease: relay.localLease, peers: config.peers.map((peer) => peer.nodeId),
     strategy: process.argv[3] === '2' ? 'fallback' : 'relay',
@@ -126,13 +162,7 @@ NODE
     wait_for_endpoint "$ns" '127.0.0.1:'
   done
   if ! ip netns exec "$a" node tests/network/traffic.mjs client; then
-    for ns in "$a" "$b"; do
-      ip netns exec "$ns" wg show mineralvpn endpoints
-      ip netns exec "$ns" wg show mineralvpn latest-handshakes
-      ip netns exec "$ns" wg show mineralvpn transfer
-      ip netns exec "$ns" ss -natu
-    done
-    cat "$dir/a.log" "$dir/b.log" "$dir/relay.log" >&2
+    network_diagnostics 'Relay traffic'
     exit 1
   fi
   echo 'Encrypted overlay passed through MineralRelay while direct UDP was blocked.'
